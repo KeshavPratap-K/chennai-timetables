@@ -1,0 +1,71 @@
+# The made-up timetable. Every place, bus and train in it is invented, though the places are spread over Chennai so that "nearby" works.
+# To see an update reach the watch, change a first time below, such as 05:00 to 05:03, and commit it.
+
+# place | name | latitude | longitude
+place | Mango Park | 13.11100 | 80.15200
+place | Kite Street | 13.11900 | 80.17700
+place | Lantern Square | 13.11500 | 80.20200
+place | Peacock Road | 13.11100 | 80.21800
+place | Drum House | 13.11900 | 80.24300
+place | Pearl Corner | 13.11500 | 80.26800
+place | Jasmine Gate | 13.08400 | 80.15800
+place | Tiger Bridge | 13.08000 | 80.17400
+place | Banyan Cross | 13.08800 | 80.19900
+place | Clocktower Lane | 13.08400 | 80.22400
+place | Cinnamon Market | 13.08000 | 80.24000
+place | Shell Point | 13.08800 | 80.26500
+place | Coconut Grove | 13.05700 | 80.15500
+place | Marble Steps | 13.05300 | 80.18000
+place | Parrot Garden | 13.04900 | 80.19600
+place | Silver Lake | 13.05700 | 80.22100
+place | Carousel Circle | 13.05300 | 80.24600
+place | Dolphin Quay | 13.04900 | 80.26200
+place | Bamboo Hill | 13.01800 | 80.15200
+place | Copper Mill | 13.02600 | 80.17700
+place | Moonlight Avenue | 13.02200 | 80.20200
+place | Sunflower Field | 13.01800 | 80.21800
+place | Violin Street | 13.02600 | 80.24300
+place | Coral Bay | 13.02200 | 80.26800
+place | Turtle Pond | 12.99100 | 80.15800
+place | Red Kiln | 12.98700 | 80.17400
+place | Orchard End | 12.99500 | 80.19900
+place | Windmill Road | 12.99100 | 80.22400
+place | Chess Square | 12.98700 | 80.24000
+place | Sandcastle Way | 12.99500 | 80.26500
+place | Elephant Rock | 12.96400 | 80.15500
+place | Paper Works | 12.96000 | 80.18000
+place | Tamarind Tree | 12.95600 | 80.19600
+place | Starlight Hall | 12.96400 | 80.22100
+place | Rainbow Yard | 12.96000 | 80.24600
+place | Anchor Pier | 12.95600 | 80.26200
+
+# bus | number | days | first | last | minutes between buses | minutes between stops | stops. Each one also runs the other way
+bus | 901 | daily | 05:00 | 22:30 | 8 | 5 | Mango Park > Kite Street > Lantern Square > Peacock Road > Drum House > Pearl Corner
+bus | 902 | daily | 05:01 | 22:30 | 10 | 6 | Jasmine Gate > Tiger Bridge > Banyan Cross > Clocktower Lane > Cinnamon Market > Shell Point
+bus | 903 | daily | 05:02 | 22:30 | 9 | 7 | Coconut Grove > Marble Steps > Parrot Garden > Silver Lake > Carousel Circle > Dolphin Quay
+bus | 904 | daily | 05:03 | 22:30 | 12 | 5 | Bamboo Hill > Copper Mill > Moonlight Avenue > Sunflower Field > Violin Street > Coral Bay
+bus | 905 | daily | 05:04 | 22:30 | 10 | 6 | Turtle Pond > Red Kiln > Orchard End > Windmill Road > Chess Square > Sandcastle Way
+bus | 905A | Mon-Sat | 05:00 | 22:30 | 25 | 7 | Turtle Pond > Red Kiln > Orchard End > Windmill Road > Starlight Hall > Rainbow Yard
+bus | 906 | daily | 05:01 | 22:30 | 15 | 5 | Elephant Rock > Paper Works > Tamarind Tree > Starlight Hall > Rainbow Yard > Anchor Pier
+bus | 911 | daily | 05:02 | 22:30 | 11 | 6 | Mango Park > Jasmine Gate > Coconut Grove > Bamboo Hill > Turtle Pond > Elephant Rock
+bus | 912 | daily | 05:03 | 22:30 | 10 | 7 | Kite Street > Tiger Bridge > Marble Steps > Copper Mill > Red Kiln > Paper Works
+bus | 913 | daily | 05:04 | 22:30 | 7 | 5 | Lantern Square > Banyan Cross > Parrot Garden > Moonlight Avenue > Orchard End > Tamarind Tree
+bus | 914 | daily | 05:00 | 22:30 | 12 | 6 | Peacock Road > Clocktower Lane > Silver Lake > Sunflower Field > Windmill Road > Starlight Hall
+bus | 915 | daily | 05:01 | 22:30 | 10 | 7 | Drum House > Cinnamon Market > Carousel Circle > Violin Street > Chess Square > Rainbow Yard
+bus | 916 | daily | 05:02 | 22:30 | 14 | 5 | Pearl Corner > Shell Point > Dolphin Quay > Coral Bay > Sandcastle Way > Anchor Pier
+bus | 921 | daily | 05:03 | 22:30 | 13 | 6 | Mango Park > Tiger Bridge > Parrot Garden > Sunflower Field > Chess Square > Anchor Pier
+bus | 922 | Mon-Sat | 05:04 | 22:30 | 18 | 7 | Pearl Corner > Cinnamon Market > Silver Lake > Moonlight Avenue > Red Kiln > Elephant Rock
+bus | 922S | Sun | 05:00 | 22:30 | 30 | 5 | Pearl Corner > Cinnamon Market > Silver Lake > Moonlight Avenue > Red Kiln > Elephant Rock
+
+# metro | line | days | first | last | minutes between trains | minutes between stations | stations. The lines are blue, green and yellow
+metro | blue | Mon-Sat | 05:00 | 23:00 | 6 | 3 | Lantern Square > Banyan Cross > Parrot Garden > Moonlight Avenue > Orchard End > Tamarind Tree
+metro | blue | Sun | 05:30 | 23:00 | 8 | 3 | Lantern Square > Banyan Cross > Parrot Garden > Moonlight Avenue > Orchard End > Tamarind Tree
+metro | green | daily | 05:02 | 23:00 | 7 | 3 | Jasmine Gate > Tiger Bridge > Banyan Cross > Clocktower Lane > Cinnamon Market > Shell Point
+metro | yellow | daily | 05:04 | 23:00 | 10 | 3 | Mango Park > Tiger Bridge > Parrot Garden > Sunflower Field > Chess Square > Anchor Pier
+
+# train | line | days | first | last | minutes between trains | minutes between stations | stations. One line for each of North, South, West and MRTS comes first; it must call at every station of the line
+train | MRTS | daily | 04:50 | 23:10 | 15 | 4 | Pearl Corner > Shell Point > Dolphin Quay > Coral Bay > Sandcastle Way > Anchor Pier
+train | South | daily | 04:45 | 23:20 | 12 | 5 | Kite Street > Tiger Bridge > Marble Steps > Copper Mill > Red Kiln > Paper Works
+train | South | Mon-Sat | 08:03 | 10:30 | 30 | 4 | Kite Street > Tiger Bridge > Marble Steps > Copper Mill
+train | West | daily | 04:55 | 22:50 | 20 | 5 | Bamboo Hill > Copper Mill > Moonlight Avenue > Sunflower Field > Violin Street > Coral Bay
+train | North | daily | 05:10 | 22:40 | 25 | 6 | Mango Park > Kite Street > Lantern Square > Peacock Road > Drum House > Pearl Corner

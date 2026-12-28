@@ -1,0 +1,75 @@
+// Runs on the phone: keeps the timetables up to date. Each comes from inside the app or from an earlier download, whichever was made later.
+// A download is only kept if it is complete and checked, and is first used the next time the app starts.
+var timetable = require('./timetable');
+var FORMAT = 4, FILES = ['bus', 'rail'], DAY = 86400000, WEEK = 7 * DAY;
+
+function crc32(text) {
+  var table = [], c = -1, i, k;
+  for (i = 0; i < 256; i++) { for (c = i, k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); table.push(c); }
+  for (c = -1, i = 0; i < text.length; i++) c = c >>> 8 ^ table[(c ^ text.charCodeAt(i)) & 255];
+  return ~c >>> 0;
+}
+
+function entry(f, crc, made, text) {
+  var table = timetable[f](text); if (!table) return null;
+  table.tag = (crc % 1296).toString(36);          // marks what is named by its place in this timetable, such as a trip
+  return { crc: crc, made: made, table: table };
+}
+// what was downloaded: { bus: { crc, made, table }, rail: { crc, made, table } }, without what was not. Its first line, "crc made", is stored with it, so they can never disagree
+exports.stored = function (store) {
+  var have = {};
+  FILES.forEach(function (f) {
+    try {
+      var s = store.getItem('timetable-' + f), end = s ? s.indexOf('\n') : 0, head = s ? s.slice(0, end).split(' ') : [], e = s && entry(f, +head[0], head[1] || '', s.slice(end + 1));
+      if (e) have[f] = e;
+    } catch (e) { /* as if it were not there */ }
+  });
+  return have;
+};
+// what to use. built: { version, bus, rail }, the ones inside the app, or null. A download that they have overtaken is thrown away
+exports.load = function (store, built) {
+  var have = exports.stored(store);
+  if (built) FILES.forEach(function (f) {
+    if (have[f] && have[f].made > built.version.made) return;
+    have[f] = entry(f, built.version[f].crc, built.version.made, built[f]);
+    try { store.removeItem('timetable-' + f); } catch (e) { /* it stays, unused */ }
+  });
+  return have;
+};
+// once a week; after a failure, the next day
+exports.due = function (store, now) { var left = +store.getItem('timetable-next') - now; return !(left > 0 && left <= WEEK); };
+exports.next = function (store, now, failed) { try { store.setItem('timetable-next', String(now + (failed ? DAY : WEEK))); } catch (e) { /* then it asks again next time */ } };
+
+// demo: true for the demonstration app. Made-up timetables never reach the real app, nor real ones the demonstration.
+// get(url, function (error, text)). Stores whatever is newer than have, then calls done(error, how many were newer)
+exports.update = function (site, get, store, have, done, demo) {
+  get(site + '/version.json?' + Date.now(), function (e, text) {
+    var v, newer = 0; if (e) return done(e);
+    try { v = JSON.parse(text); } catch (x) { return done(x); }
+    if (v.format !== FORMAT) return done(new Error('this app is too old for the new timetable'));
+    if (!v.demo !== !demo) return done(new Error(v.demo ? 'the site has made-up timetables' : 'the site has real timetables'));
+    (function next(i) {
+      var f = FILES[i], about = v[f];
+      if (!f) return done(null, newer);
+      if (have[f] && (have[f].crc === about.crc || have[f].made > v.made)) return next(i + 1);
+      get(site + '/' + f + '.txt?' + about.crc, function (e, text) {
+        if (e) return done(e);
+        try {
+          if (text.length !== about.length) throw new Error('the download is incomplete');
+          if (crc32(text) !== about.crc || !timetable[f](text)) throw new Error('the download is damaged');
+        } catch (x) { return done(x); }
+        try { store.setItem('timetable-' + f, about.crc + ' ' + v.made + '\n' + text); } catch (x) { return done(new Error('the phone has no room for the timetable')); }
+        newer++; next(i + 1);
+      });
+    })(0);
+  });
+};
+
+// how the app fetches: XMLHttpRequest is what Pebble's phone app offers
+exports.get = function (url, done) {
+  var r = new XMLHttpRequest();
+  r.open('GET', url); r.timeout = 30000;
+  r.onload = function () { if (r.status === 200) done(null, r.responseText); else done(new Error('HTTP ' + r.status)); };
+  r.onerror = r.ontimeout = function () { done(new Error('no connection')); };
+  r.send();
+};

@@ -1,0 +1,57 @@
+name: Timetable
+
+# Builds and checks the files on every push and once a week. Two repository variables steer it:
+#   PUBLISH  "yes" publishes them on GitHub Pages
+#   SOURCE   "demo" uses the made-up timetable, "real" uses Reclaim Chennai's. Without it, a private repository tests the
+#            real ones and any other uses the made-up one. "real" together with PUBLISH needs Reclaim Chennai's agreement.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 21 * * 0'     # Mondays, 02:53 in Chennai
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: update
+        env:
+          KEEP_FEEDS: feeds
+          SOURCE: ${{ vars.SOURCE }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$SOURCE" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ]; then SOURCE=real; fi
+          # only the weekly run may stop early; a push always rebuilds, because the code may have changed
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then site="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}"; fi
+          SOURCE=$SOURCE python3 update.py site $site
+      - if: steps.update.outputs.changed == 'true'
+        run: |
+          python3 tests/check.py feeds/bus.zip site/bus.txt
+          python3 tests/check_rail.py feeds/metro.zip feeds/train.zip site/rail.txt
+          node tests/test_update.js site
+      - if: steps.update.outputs.changed == 'true' && vars.PUBLISH == 'yes' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  publish:
+    needs: build
+    if: needs.build.outputs.changed == 'true' && vars.PUBLISH == 'yes' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
