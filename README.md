@@ -23,7 +23,7 @@ India_GTFS on GitHub  ->  this repository, once a day   ->  GitHub Pages  ->  ph
 1. Once a day, `update.py` reads `feeds.json` and compares the three checksums with the last ones. If nothing has changed, it stops there.
 2. If any has changed, it downloads the zips, verifies their checksums, and packs them with `pack.py` and `rail.py`.
 3. `tests/check.py` and `tests/check_rail.py` read the zips again separately and compare every trip with what the app's own code reads, both ways round: its days, stops and times. For buses they also check where each stop is. Trips that the bus feed repeats are kept once, and places far apart that share a name get different ones, such as "Kattur near Urappakam".
-4. The app comes with timetables inside. About once a week, when it is open, the phone asks for `version.json` (under 1 KB) and downloads a timetable only if it is newer. It is used from the next start. A failed or damaged download never replaces the copy it has, and if this site closed the app would go on working.
+4. The app comes with timetables inside. About once a week, when it is open, the phone asks for `version.json` (under 1 KB) and downloads a timetable only if it is newer. It is used once the user is back at the home screen and no buzz is set. A failed or damaged download never replaces the copy it has, and if this site closed the app would go on working.
 5. The phone works out each screen and sends only that to the watch.
 
 | File | Size | Contents |
@@ -77,7 +77,7 @@ node tests/test_update.js site
 2. In Settings, under Secrets and variables, Actions, Variables, add `PUBLISH` = `yes`.
 3. Under Actions, run the Timetable workflow.
 
-To see an update reach the demonstration app: change a first time in `demo/timetable.txt`, such as 05:00 to 05:03, and commit it. When the workflow is done, open the app, wait ten seconds, and open it again.
+To see an update reach the demonstration app: change a first time in `demo/timetable.txt`, such as 05:00 to 05:03, and commit it. When the workflow is done, open the app, or press Sync now in its settings, and wait at its home screen until it says "Timetables updated".
 
 Only once Reclaim Chennai has agreed: add the variable `SOURCE` = `real`, and run the workflow again. The address stays the same.
 

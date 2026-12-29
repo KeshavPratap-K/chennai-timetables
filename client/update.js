@@ -1,5 +1,5 @@
 // Runs on the phone: keeps the timetables up to date. Each comes from inside the app or from an earlier download, whichever was made later.
-// A download is only kept if it is complete and checked, and is first used the next time the app starts.
+// A download is only kept if it is complete and checked. It waits beside the one in use until swap is called.
 var timetable = require('./timetable');
 var FORMAT = 4, FILES = ['bus', 'rail'], DAY = 86400000, WEEK = 7 * DAY;
 
@@ -36,6 +36,22 @@ exports.load = function (store, built) {
   });
   return have;
 };
+// a download that waits: its { crc, made }, or null
+function waiting(store, f) { var s = store.getItem('new-timetable-' + f), h = s && s.slice(0, s.indexOf('\n')).split(' '); return h ? { crc: +h[0], made: h[1] || '' } : null; }
+exports.waits = function (store) { return FILES.some(function (f) { return waiting(store, f); }); };
+// starts using what waits. Returns how many timetables changed
+exports.swap = function (store, have) {
+  var n = 0;
+  FILES.forEach(function (f) {
+    var w = waiting(store, f), s, e = null; if (!w) return;
+    s = store.getItem('new-timetable-' + f); store.removeItem('new-timetable-' + f);
+    try { e = entry(f, w.crc, w.made, s.slice(s.indexOf('\n') + 1)); } catch (x) { /* then the one in use stays */ }
+    if (!e || have[f] && have[f].made > e.made) return;
+    have[f] = e; n++;
+    try { store.setItem('timetable-' + f, s); } catch (x) { /* used until the app closes */ }
+  });
+  return n;
+};
 // once a week; after a failure, the next day
 exports.due = function (store, now) { var left = +store.getItem('timetable-next') - now; return !(left > 0 && left <= WEEK); };
 exports.next = function (store, now, failed) { try { store.setItem('timetable-next', String(now + (failed ? DAY : WEEK))); } catch (e) { /* then it asks again next time */ } };
@@ -51,14 +67,14 @@ exports.update = function (site, get, store, have, done, demo) {
     (function next(i) {
       var f = FILES[i], about = v[f];
       if (!f) return done(null, newer);
-      if (have[f] && (have[f].crc === about.crc || have[f].made > v.made)) return next(i + 1);
+      if ([have[f], waiting(store, f)].some(function (h) { return h && (h.crc === about.crc || h.made > v.made); })) return next(i + 1);
       get(site + '/' + f + '.txt?' + about.crc, function (e, text) {
         if (e) return done(e);
         try {
           if (text.length !== about.length) throw new Error('the download is incomplete');
           if (crc32(text) !== about.crc || !timetable[f](text)) throw new Error('the download is damaged');
         } catch (x) { return done(x); }
-        try { store.setItem('timetable-' + f, about.crc + ' ' + v.made + '\n' + text); } catch (x) { return done(new Error('the phone has no room for the timetable')); }
+        try { store.setItem('new-timetable-' + f, about.crc + ' ' + v.made + '\n' + text); } catch (x) { return done(new Error('the phone has no room for the timetable')); }
         newer++; next(i + 1);
       });
     })(0);

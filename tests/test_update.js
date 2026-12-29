@@ -8,7 +8,7 @@ const server = http.createServer((q, r) => { const p = q.url.split('?')[0]; aske
 const get = (u, done) => http.get(u, r => { let t = ''; r.on('data', d => t += d).on('end', () => r.statusCode === 200 ? done(null, t) : done(new Error('HTTP ' + r.statusCode))); }).on('error', done);
 server.listen(0, '127.0.0.1', async () => {
   const site = 'http://127.0.0.1:' + server.address().port;
-  const run = (s, at) => { served = s; asked = []; const have = U.stored(store); return new Promise(ok => U.update(at || site, get, store, have, (e, n) => ok({ e: e && e.message, n, have: U.stored(store) }), demo)); };
+  const run = (s, at) => { served = s; asked = []; const have = U.stored(store); return new Promise(ok => U.update(at || site, get, store, have, (e, n) => { U.swap(store, have); ok({ e: e && e.message, n, have: U.stored(store) }); }, demo)); };
   let r = await run(files); assert(!r.e && r.n === 2 && r.have.bus.table.numbers[demo ? '905A' : '29C'] && r.have.rail.table.lines.length === 7); assert.deepEqual(asked, ['/version.json', '/bus.txt', '/rail.txt']);
   const good = { ...kept }, v = JSON.parse(files['/version.json']), with_ = x => JSON.stringify({ ...v, ...x });
   r = await run(files); assert(!r.e && r.n === 0); assert.deepEqual(asked, ['/version.json']);         // nothing new: one tiny request
@@ -33,6 +33,10 @@ server.listen(0, '127.0.0.1', async () => {
   const later = { ...files, '/rail.txt': rail2, '/version.json': with_({ made: '2099-01-01T00:00Z', rail: { ...v.rail, crc: c2 } }) };
   r = await online(later, have); assert(!r.e && r.n === 1); assert.deepEqual(asked, ['/version.json', '/rail.txt']);
   assert(have.rail.table.lines.some(l => l.name === 'Blue'));                       // the one in use does not change under the user
+  r = await online(later, have); assert(!r.e && r.n === 0); assert.deepEqual(asked, ['/version.json']);       // what waits is not downloaded again
+  have = U.load(store, built); assert(U.waits(store) && have.rail.table.lines.some(l => l.name === 'Blue'));        // not even after a restart, as a buzz may need the old one
+  assert.equal(U.swap(store, have), 1); assert(!U.waits(store)); assert(have.rail.table.lines.some(l => l.name === 'Bleu')); assert.equal(U.swap(store, have), 0);
+  kept['new-timetable-rail'] = '7 2099-02-01T00:00Z\nspoiled'; assert.equal(U.swap(store, have), 0); assert(!U.waits(store) && have.rail.crc === c2);
   have = U.load(store, built); assert(have.rail.table.lines.some(l => l.name === 'Bleu')); assert.equal(have.bus.crc, v.bus.crc);       // the next start uses it
   r = await online(later, have); assert(!r.e && r.n === 0);
   r = await online(files, have); assert(!r.e && r.n === 0); assert.equal(U.load(store, built).rail.crc, c2);        // an older one never replaces it
