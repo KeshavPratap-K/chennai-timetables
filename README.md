@@ -16,11 +16,11 @@ The app refuses a site with made-up timetables, and the demonstration app refuse
 ## How it works
 
 ```
-India_GTFS on GitHub  ->  this repository, once a week  ->  GitHub Pages  ->  phone  ->  watch
+India_GTFS on GitHub  ->  this repository, once a day   ->  GitHub Pages  ->  phone  ->  watch
        three zips            checks, then packs             two files      keeps them   one screen, about 1 KB
 ```
 
-1. Once a week, `update.py` reads `feeds.json` and compares the three checksums with the published ones. If nothing has changed, it stops there.
+1. Once a day, `update.py` reads `feeds.json` and compares the three checksums with the last ones. If nothing has changed, it stops there.
 2. If any has changed, it downloads the zips, verifies their checksums, and packs them with `pack.py` and `rail.py`.
 3. `tests/check.py` and `tests/check_rail.py` read the zips again separately and compare every trip with what the app's own code reads, both ways round: its days, stops and times. For buses they also check where each stop is. Trips that the bus feed repeats are kept once, and places far apart that share a name get different ones, such as "Kattur near Urappakam".
 4. The app comes with timetables inside. About once a week, when it is open, the phone asks for `version.json` (under 1 KB) and downloads a timetable only if it is newer. It is used from the next start. A failed or damaged download never replaces the copy it has, and if this site closed the app would go on working.
@@ -37,7 +37,7 @@ India_GTFS on GitHub  ->  this repository, once a week  ->  GitHub Pages  ->  ph
 This is with `SOURCE` = `real`. The made-up timetable needs nothing from them.
 
 - **Their server:** none. The feed list and the zips come from their GitHub repository.
-- **Their GitHub repository:** one small request a week, plus three downloads when a timetable changes. Changes to this code also trigger a build.
+- **Their GitHub repository:** one small request a day, plus three downloads when a timetable changes. Changes to this code also trigger a build.
 - **App users:** they download from this repository's GitHub Pages, never from Reclaim Chennai.
 
 ## Try it
@@ -81,6 +81,6 @@ To see an update reach the demonstration app: change a first time in `demo/timet
 
 Only once Reclaim Chennai has agreed: add the variable `SOURCE` = `real`, and run the workflow again. The address stays the same.
 
-GitHub pauses the weekly run of a public repository after 60 days without activity in it, and sends an email. Turn it on again under Actions.
+GitHub pauses the daily run of a public repository after 60 days without activity in it, and sends an email. Turn it on again under Actions.
 
 This project is not affiliated with MTC, Chennai Metro Rail, Southern Railway, CUMTA or Reclaim Chennai. The code has no licence yet, so please ask before you reuse it.
