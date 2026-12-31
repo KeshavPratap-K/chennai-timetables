@@ -57,13 +57,17 @@ exports.due = function (store, now) { var left = +store.getItem('timetable-next'
 exports.next = function (store, now, failed) { try { store.setItem('timetable-next', String(now + (failed ? 3 * HOUR : DAY))); } catch (e) { /* then it asks again next time */ } };
 
 // demo: true for the demonstration app. Made-up timetables never reach the real app, nor real ones the demonstration.
-// get(url, function (error, text)). Stores whatever is newer than have, then calls done(error, how many were newer)
-exports.update = function (site, get, store, have, done, demo) {
+// get(url, function (error, text), function (bytes so far)). step, if given, is told how much is done, of 100. Stores whatever is newer than have, then calls done(error, how many were newer)
+exports.update = function (site, get, store, have, done, demo, step) {
+  function at(n) { if (step) step(Math.round(n)); }
   get(site + '/version.json?' + Date.now(), function (e, text) {
     var v, newer = 0; if (e) return done(e);
     try { v = JSON.parse(text); } catch (x) { return done(x); }
     if (v.format !== FORMAT) return done(new Error('this app is too old for the new timetable'));
     if (!v.demo !== !demo) return done(new Error(v.demo ? 'the site has made-up timetables' : 'the site has real timetables'));
+    var sizes = FILES.map(function (f) { return v[f].length; }), all = sizes[0] + sizes[1];
+    function part(i, bytes) { at(5 + 90 * ((i ? sizes[0] : 0) + Math.min(bytes, sizes[i])) / all); }
+    at(5);
     (function next(i) {
       var f = FILES[i], about = v[f];
       if (!f) return done(null, newer);
@@ -75,17 +79,18 @@ exports.update = function (site, get, store, have, done, demo) {
           if (crc32(text) !== about.crc || !timetable[f](text)) throw new Error('the download is damaged');
         } catch (x) { return done(x); }
         try { store.setItem('new-timetable-' + f, about.crc + ' ' + v.made + '\n' + text); } catch (x) { return done(new Error('the phone has no room for the timetable')); }
-        newer++; next(i + 1);
-      });
+        newer++; part(i, sizes[i]); next(i + 1);
+      }, function (bytes) { part(i, bytes); });
     })(0);
   });
 };
 
 // how the app fetches: XMLHttpRequest is what Pebble's phone app offers
-exports.get = function (url, done) {
+exports.get = function (url, done, step) {
   var r = new XMLHttpRequest();
   r.open('GET', url); r.timeout = 30000;
   r.onload = function () { if (r.status === 200) done(null, r.responseText); else done(new Error('HTTP ' + r.status)); };
+  if (step) r.onprogress = function (e) { step(e.loaded || 0); };          // some phones never say
   r.onerror = r.ontimeout = function () { done(new Error('no connection')); };
   r.send();
 };
