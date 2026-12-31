@@ -1,7 +1,7 @@
 // Runs on the phone: keeps the timetables up to date. Each comes from inside the app or from an earlier download, whichever was made later.
 // A download is only kept if it is complete and checked. It waits beside the one in use until swap is called.
 var timetable = require('./timetable');
-var FORMAT = 4, FILES = ['bus', 'rail'], DAY = 86400000, WEEK = 7 * DAY;
+var FORMAT = 4, FILES = ['bus', 'rail'], HOUR = 3600000, DAY = 24 * HOUR;
 
 function crc32(text) {
   var table = [], c = -1, i, k;
@@ -52,9 +52,9 @@ exports.swap = function (store, have) {
   });
   return n;
 };
-// once a week; after a failure, the next day
-exports.due = function (store, now) { var left = +store.getItem('timetable-next') - now; return !(left > 0 && left <= WEEK); };
-exports.next = function (store, now, failed) { try { store.setItem('timetable-next', String(now + (failed ? DAY : WEEK))); } catch (e) { /* then it asks again next time */ } };
+// once a day; after a failure, three hours later
+exports.due = function (store, now) { var left = +store.getItem('timetable-next') - now; return !(left > 0 && left <= DAY); };
+exports.next = function (store, now, failed) { try { store.setItem('timetable-next', String(now + (failed ? 3 * HOUR : DAY))); } catch (e) { /* then it asks again next time */ } };
 
 // demo: true for the demonstration app. Made-up timetables never reach the real app, nor real ones the demonstration.
 // get(url, function (error, text)). Stores whatever is newer than have, then calls done(error, how many were newer)

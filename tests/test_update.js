@@ -40,7 +40,7 @@ server.listen(0, '127.0.0.1', async () => {
   have = U.load(store, built); assert(have.rail.table.lines.some(l => l.name === 'Bleu')); assert.equal(have.bus.crc, v.bus.crc);       // the next start uses it
   r = await online(later, have); assert(!r.e && r.n === 0);
   r = await online(files, have); assert(!r.e && r.n === 0); assert.equal(U.load(store, built).rail.crc, c2);        // an older one never replaces it
-  // once a week, the next day after a failure, and also if the phone's clock was wrong
-  const H = 3600000, now = 1e12; assert(U.due(store, now)); U.next(store, now, false); assert(!U.due(store, now + 167 * H) && U.due(store, now + 168 * H)); U.next(store, now, true); assert(!U.due(store, now + 23 * H) && U.due(store, now + 24 * H) && U.due(store, now - 300 * H));
+  // once a day, three hours after a failure, and also if the phone's clock was wrong
+  const H = 3600000, now = 1e12; assert(U.due(store, now)); U.next(store, now, false); assert(!U.due(store, now + 23 * H) && U.due(store, now + 24 * H)); U.next(store, now, true); assert(!U.due(store, now + 2 * H) && U.due(store, now + 3 * H) && U.due(store, now - 300 * H));
   console.log('update ok'); server.close();
 });
